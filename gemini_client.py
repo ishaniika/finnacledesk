@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from langsmith import traceable
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import Retrying, stop_after_attempt, wait_exponential
 
 load_dotenv()  # the keys come from .env; never print them
 
@@ -49,4 +49,44 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    start_time = time.time()
+    
+    try:
+        # Retry loop: up to 3 attempts with exponential backoff
+        for attempt in Retrying(
+            stop=stop_after_attempt(3),
+            wait=wait_exponential(multiplier=1, min=1, max=4)
+        ):
+            with attempt:
+                # Create client and call Gemini
+                client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+                response = client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=message_text,
+                    config=types.GenerateContentConfig(system_instruction=system_instruction)
+                )
+        
+        # Extract reply text (empty string if none)
+        reply = response.text if hasattr(response, 'text') and response.text else ""
+        
+        # Extract token counts from usage_metadata
+        usage = response.usage_metadata
+        usage_metadata = {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count
+        }
+        
+        # Calculate duration (includes all retry attempts)
+        duration = time.time() - start_time
+        
+        # Return result dict
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # After 3 failed attempts, raise our custom error
+        raise GeminiAPIError(f"Failed to call Gemini after 3 attempts: {str(e)}")
