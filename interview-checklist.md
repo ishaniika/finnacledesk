@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. 
 3.
-4.
-5.
+4. The system retries failed API calls 3 times with increasing wait periods. If all attempts fail, it displays an apology.
+5. 
 6.
-7.
-8.
+7. The system tracks token usage, response time, and API costs. LangSmith helps monitor performance.
+8. 
