@@ -35,7 +35,7 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. The system uses separate modules for the chat page, server, agent, and tools. This makes it easier to maintain and test.
 2. The system checks rule IDs against search results. It removes made-up rule IDs to ensure accurate answers.
 3. The system uses staff ID validation, a 4-call limit, and manager approval to prevent unauthorized actions.
 4. The system retries failed API calls 3 times with increasing wait periods. If all attempts fail, it displays an apology.
