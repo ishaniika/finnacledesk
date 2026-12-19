@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2. The system checks rule IDs against search results. It removes made-up rule IDs to ensure accurate answers.
-3.
+3. The system uses staff ID validation, a 4-call limit, and manager approval to prevent unauthorized actions.
 4. The system retries failed API calls 3 times with increasing wait periods. If all attempts fail, it displays an apology.
 5. 
 6. The system uses vectors, sets, graphs, and state machines. These help with searching, duplicate checking, and controlling workflows.
